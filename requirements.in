@@ -1,0 +1,9 @@
+# 正式環境用的套件。改了這個檔要重新產生 requirements.txt（指令見 README 的「更新套件」）。
+flask
+flask-cors
+psycopg[binary]
+python-dotenv
+google-auth
+cachecontrol
+requests
+gunicorn

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+
+# Claude Code 的本機檔案，不進版控。
+CLAUDE.local.md
+.claude/

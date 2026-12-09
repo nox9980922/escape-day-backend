@@ -1,0 +1,4 @@
+# 只有開發、跑測試才需要的套件。版本受 requirements.txt 約束，兩邊共用的套件不會裝出兩個版本。
+-c requirements.txt
+pytest
+pyflakes

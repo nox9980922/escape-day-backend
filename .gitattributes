@@ -1,0 +1,3 @@
+# 文字檔一律用 LF：Windows 版 Git 預設 core.autocrlf=true，會在 checkout 時改成 CRLF。
+# Text files are always LF, even where Git for Windows defaults to core.autocrlf=true.
+* text=auto eol=lf
