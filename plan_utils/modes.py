@@ -34,7 +34,9 @@ MODES: tuple[Mode, ...] = (
     Mode("scooter", "機車", "own", 3, "含停車、戴安全帽 3 分"),
     Mode("drive", "開車", "own", 8, "含找停車位 8 分"),
     Mode("shared-scooter", "共享機車", "shared", 8, "含找車解鎖 5 分、還車 3 分"),
-    Mode("mrt", "捷運", "transit", 0, "含輕軌；時間已含走路和等車"),
+    # 捷運這一類也包含輕軌（transit.py 的分類），但不寫進每條路線的說明：只搭一般捷運的路線
+    # 寫「含輕軌」會讓人以為要轉輕軌。真的搭到輕軌時，路線名稱就看得出來。
+    Mode("mrt", "捷運", "transit", 0, "時間已含走路和等車"),
     Mode("bus", "公車", "transit", 0, "時間已含走路和等車"),
     Mode("tra", "火車", "transit", 0, "台鐵；時間已含走路和等車"),
     Mode("hsr", "高鐵", "transit", 0, "時間已含走路和等車"),

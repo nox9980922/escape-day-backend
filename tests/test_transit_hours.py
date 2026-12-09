@@ -66,6 +66,26 @@ def test_classify(vehicle, name, agency, expected):
     assert transit.classify(step["transitDetails"]) == expected
 
 
+@pytest.mark.parametrize("vehicle, name, short, expected", [
+    # 2026-12-09 Google 對台北捷運實際回的樣子：短名是英文，全名才是中文。
+    ("SUBWAY", "淡水信義線", "Tamsui-Xinyi Line", "淡水信義線"),
+    ("BUS", "天母-青年公園", "中山幹線", "中山幹線"),
+    ("BUS", "示範站-範例站", "42", "42"),
+    ("BUS", "示範站-範例站", "R10", "R10"),  # 公車的英文短名就是路線號碼，不換
+    ("HIGH_SPEED_TRAIN", "", "高鐵", "高鐵"),
+    ("SUBWAY", "Bannan Line", "BL", "BL"),  # 全名也沒有中文，就維持短名
+    ("SUBWAY", "板南線", "", "板南線"),
+])
+def test_line_name(vehicle, name, short, expected):
+    details = ride(vehicle, 0, 10, name=name, short=short)["transitDetails"]
+    assert transit.line_name(details["transitLine"], transit.classify(details)) == expected
+
+
+def test_summarize_shows_chinese_mrt_line_name():
+    r = route(walk(3), ride("SUBWAY", 5, 12, name="淡水信義線", short="Tamsui-Xinyi Line"), walk(4))
+    assert transit.summarize(r, T0).lines == ("淡水信義線",)
+
+
 def test_summarize_mixed_route_uses_timetable_times():
     r = route(walk(5), ride("HIGH_SPEED_TRAIN", 10, 100, short="高鐵"), walk(2),
               ride("BUS", 115, 20, short="H31"), walk(3))

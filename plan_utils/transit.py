@@ -13,10 +13,14 @@
 ★ 一條路線常常混搭（高鐵＋接駁公車）。整條歸到「搭最久」的那一種，並標「含轉乘」。
 ★ 抵達時間＝最後一段車的到站時間＋之後走路的時間；出門時間＝第一班車的發車時間
   －之前走路的時間。Google 給的是時刻表上的時間，比「出發時間＋總時長」準。
+★ 顯示的路線名稱：公車用短名，也就是大家認得的路線號碼（「42」「中山幹線」）。
+  軌道類的短名常常是英文：台北捷運的 nameShort 是「Tamsui-Xinyi Line」，name 才是
+  「淡水信義線」（2026-12-09 實測，languageCode 已經是 zh-TW）。見 line_name()。
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -38,6 +42,21 @@ _NAME_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 # 搭乘時間一樣長時，歸類的優先順序（數字大的優先）。
 _PRIORITY = {"hsr": 4, "tra": 3, "mrt": 2, "bus": 1}
+
+_CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+_LATIN = re.compile(r"[A-Za-z]")
+
+
+def line_name(line: dict, category: str | None) -> str:
+    """要顯示的路線名稱。軌道類的短名只有英文、全名有中文時，改用全名。
+
+    公車不換：公車的英文短名（例如「R10」）就是路線號碼，全名反而是「起站-迄站」。
+    """
+    short = (line.get("nameShort") or "").strip()
+    full = (line.get("name") or "").strip()
+    if category != "bus" and _LATIN.search(short) and not _CJK.search(short) and _CJK.search(full):
+        return full
+    return short or full
 
 
 def classify(details: dict) -> str | None:
@@ -106,8 +125,7 @@ def summarize(route: dict, earliest: datetime) -> TransitRoute | None:
             minutes = _step_seconds(steps[i]) / 60
         if category:
             minutes_by_category[category] = minutes_by_category.get(category, 0.0) + minutes
-        line = details.get("transitLine") or {}
-        name = line.get("nameShort") or line.get("name") or ""
+        name = line_name(details.get("transitLine") or {}, category)
         if name and name not in lines:
             lines.append(name)
     if not minutes_by_category:
